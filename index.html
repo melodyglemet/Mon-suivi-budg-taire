@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="MON BUDGET" />
+  <meta name="theme-color" content="#FAF7F2" />
+  <title>MON BUDGET</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    :root {
+      --cream: #FAF7F2;
+      --beige: #EFE8DD;
+      --choco: #3D281E;
+      --caramel: #B07D56;
+      --white: #FFFFFF;
+      --blush: #E8B4B8;
+      --green: #2E7D5B;
+      --orange: #D97706;
+      --red: #C53030;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: var(--cream);
+      color: var(--choco);
+      padding-bottom: calc(84px + env(safe-area-inset-bottom));
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(250, 247, 242, 0.94);
+      backdrop-filter: blur(10px);
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      border-bottom: 1px solid var(--beige);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .title { font-size: 18px; font-weight: 800; letter-spacing: 0.3px; }
+    .container { padding: 14px 16px; max-width: 520px; margin: 0 auto; }
+    .card {
+      background: var(--white);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 14px rgba(61, 40, 30, 0.05);
+      border: 1px solid rgba(239, 232, 221, 0.9);
+    }
+    .hero-card {
+      background: linear-gradient(135deg, #3D281E 0%, #5A3D2E 100%);
+      color: var(--cream);
+    }
+    .hero-label { font-size: 12px; opacity: 0.85; text-transform: uppercase; letter-spacing: 0.6px; }
+    .hero-amount { font-size: 34px; font-weight: 800; margin: 6px 0; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .badge-green { background: #E6F4EE; color: var(--green); }
+    .badge-orange { background: #FEF3C7; color: var(--orange); }
+    .badge-red { background: #FEE2E2; color: var(--red); }
+    .badge-blush { background: #F9E5E7; color: #8B3A42; }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--cream); gap: 8px; }
+    .row:last-child { border-bottom: none; }
+    .btn {
+      background: var(--choco);
+      color: var(--white);
+      border: none;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-caramel { background: var(--caramel); }
+    .btn-blush { background: var(--blush); color: var(--choco); }
+    .btn-outline { background: var(--beige); color: var(--choco); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid #DCD2C4;
+      background: var(--cream);
+      color: var(--choco);
+      font-size: 15px;
+      margin-top: 4px;
+      margin-bottom: 10px;
+    }
+    .progress-bg { background: var(--beige); height: 8px; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .progress-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+    nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: var(--white);
+      border-top: 1px solid var(--beige);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+    .nav-btn {
+      background: none; border: none; color: #8C7A6B;
+      display: flex; flex-direction: column; align-items: center;
+      font-size: 11px; font-weight: 600; gap: 3px; cursor: pointer;
+    }
+    .nav-btn.active { color: var(--choco); }
+    .alert-box {
+      background: #FEF3C7;
+      border: 1px solid #F59E0B;
+      color: #78350F;
+      padding: 12px;
+      border-radius: 14px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-mini { background: var(--cream); padding: 10px; border-radius: 12px; }
+    .stat-mini span { display: block; font-size: 11px; color: #7A6658; }
+    .stat-mini strong { font-size: 16px; }
+    .action-group { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex-shrink: 0; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+
+    // --- PWA MANIFEST & SERVICE WORKER DYNAMIQUES ---
+    (function setupPWA() {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#3D281E"/><circle cx="256" cy="256" r="185" fill="#FAF7F2"/><text x="256" y="295" font-size="170" text-anchor="middle">🔒</text></svg>`;
+      const iconUrl = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(iconSvg)));
+      const appleIcon = document.createElement("link");
+      appleIcon.rel = "apple-touch-icon";
+      appleIcon.href = iconUrl;
+      document.head.appendChild(appleIcon);
+
+      const manifest = {
+        name: "MON BUDGET",
+        short_name: "MON BUDGET",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#FAF7F2",
+        theme_color: "#FAF7F2",
+        icons: [{ src: iconUrl, sizes: "512x512", type: "image/svg+xml" }]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+      const manifestLink = document.createElement("link");
+      manifestLink.rel = "manifest";
+      manifestLink.href = URL.createObjectURL(manifestBlob);
+      document.head.appendChild(manifestLink);
+
+      if ("serviceWorker" in navigator) {
+        const swCode = `
+          const CACHE = 'mon-budget-v1.1.0';
+          self.addEventListener('install', e => {
+            e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./'])));
+            self.skipWaiting();
+          });
+          self.addEventListener('activate', e => {
+            e.waitUntil(self.clients.claim());
+          });
+          self.addEventListener('fetch', e => {
+            e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).catch(() => caches.match('./'))));
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: "application/javascript" });
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+      }
+    })();
+
+    // --- UTILITAIRES CENTIMES (ZÉRO ERREUR D'ARRONDI) ---
+    const toCents = (val) => Math.round((parseFloat(String(val).replace(",", ".")) || 0) * 100);
+    const fmt = (cents) => (cents / 100).toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
+
+    // --- INDEXEDDB (PERSISTANCE LOCALE SÉCURISÉE) ---
+    const DB_NAME = "MonBudgetDB";
+    const DB_VERSION = 1;
+    const STORE_NAME = "app_state";
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveToDB(data) {
+      try {
+        const db = await openDB();
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put(data, "main");
+        localStorage.setItem("mon_budget_backup", JSON.stringify(data));
+      } catch (e) {
+        localStorage.setItem("mon_budget_backup", JSON.stringify(data));
+      }
+    }
+
+    async function loadFromDB() {
+      try {
+        const db = await openDB();
+        return await new Promise((resolve) => {
+          const tx = db.transaction(STORE_NAME, "readonly");
+          const req = tx.objectStore(STORE_NAME).get("main");
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) {
+        const raw = localStorage.getItem("mon_budget_backup");
+        return raw ? JSON.parse(raw) : null;
+      }
+    }
+
+    // --- DONNÉES INITIALES ---
+    const currentMonthKey = () => new Date().toISOString().slice(0, 7);
+
+    const createInitialMonth = (id, label) => ({
+      id,
+      label,
+      bankBalanceCents: 125500,
+      pendingOpsCents: 0,
+      fixedTargetCents: 100500,
+      incomes: [
+        { id: "inc1", name: "Salaire d'alternance", expectedCents: 110000, actualCents: 0, expectedDate: "28", actualDate: "", status: "attendu" },
+        { id: "inc2", name: "APL", expectedCents: 23000, actualCents: 0, expectedDate: "05", actualDate: "", status: "attendu" },
+        { id: "inc3", name: "Salaire de job étudiant", expectedCents: 25000, actualCents: 0, expectedDate: "15", actualDate: "", status: "attendu" }
+      ],
+      fixedCharges: [
+        { id: "fc1", name: "🏠 Loyer", expectedCents: 46500, actualCents: 0, day: "05", freq: "Mensuel", status: "À venir" },
+        { id: "fc2", name: "💻 Cofidis ordinateur + téléphone", expectedCents: 12400, actualCents: 0, day: "10", freq: "Mensuel", status: "À venir" },
+        { id: "fc3", name: "🐾 Petsitter Cooper", expectedCents: 6500, actualCents: 0, day: "12", freq: "Mensuel", status: "À venir" },
+        { id: "fc4", name: "⚡ Électricité", expectedCents: 7000, actualCents: 0, day: "15", freq: "Mensuel", status: "À venir" },
+        { id: "fc5", name: "💧 Eau", expectedCents: 5400, actualCents: 0, day: "15", freq: "Mensuel", status: "À venir" },
+        { id: "fc6", name: "🎓 Prêt étudiant", expectedCents: 3400, actualCents: 0, day: "18", freq: "Mensuel", status: "À venir" },
+        { id: "fc7", name: "📱 Téléphone", expectedCents: 1700, actualCents: 0, day: "20", freq: "Mensuel", status: "À venir" },
+        { id: "fc8", name: "📶 Wi-Fi", expectedCents: 1300, actualCents: 0, day: "20", freq: "Mensuel", status: "À venir" },
+        { id: "fc9", name: "🏠 Assurance habitation", expectedCents: 1100, actualCents: 0, day: "08", freq: "Mensuel", status: "À venir" },
+        { id: "fc10", name: "🛡️ Assurance accidents de la vie", expectedCents: 1100, actualCents: 0, day: "08", freq: "Mensuel", status: "À venir" },
+        { id: "fc11", name: "🏦 Carte bancaire", expectedCents: 700, actualCents: 0, day: "02", freq: "Mensuel", status: "À venir" },
+        { id: "fc12", name: "🏥 Mutuelle", expectedCents: 2500, actualCents: 0, day: "07", freq: "Mensuel", status: "À venir" },
+        { id: "fc13", name: "🍎 Apple", expectedCents: 300, actualCents: 0, day: "14", freq: "Mensuel", status: "À venir" },
+        { id: "fc14", name: "🏋️ Salle de sport", expectedCents: 3500, actualCents: 0, day: "05", freq: "Mensuel", status: "À venir" },
+        { id: "fc15", name: "💪 Coach sportif", expectedCents: 7000, actualCents: 0, day: "15", freq: "Mensuel", status: "À venir" }
+      ],
+      fuel: {
+        budgetCents: 25000,
+        entries: []
+      },
+      envelopes: [
+        { id: "env1", name: "Alimentation", icon: "🛒", color: "#B07D56", budgetCents: 15000, defined: true, rollover: "reset", entries: [] },
+        { id: "env2", name: "Animaux Cooper et Snow", icon: "🐶🐱", color: "#3D281E", budgetCents: 9000, defined: true, rollover: "keep", entries: [] },
+        { id: "env3", name: "Hygiène", icon: "💆", color: "#E8B4B8", budgetCents: 2500, defined: true, rollover: "reset", entries: [] },
+        { id: "env4", name: "Produits ménagers", icon: "🧹", color: "#8C7A6B", budgetCents: 1000, defined: true, rollover: "reset", entries: [] },
+        { id: "env5", name: "Imprévus", icon: "🧾", color: "#D97706", budgetCents: 1500, defined: true, rollover: "keep", entries: [] },
+        { id: "env6", name: "Économies", icon: "💰", color: "#2E7D5B", budgetCents: 2000, defined: true, rollover: "savings", entries: [] },
+        { id: "env7", name: "Plaisir", icon: "🎉", color: "#C06C84", budgetCents: 1500, defined: true, rollover: "reset", entries: [] },
+        { id: "env8", name: "Maquillage", icon: "💄", color: "#E8B4B8", budgetCents: 0, defined: false, rollover: "reset", entries: [] },
+        { id: "env9", name: "CAP / Esthétique", icon: "💅", color: "#B07D56", budgetCents: 0, defined: false, rollover: "reset", entries: [] }
+      ],
+      withdrawals: [],
+      auditLog: [{ date: new Date().toLocaleString("fr-FR"), text: "Initialisation du mois budgétaire" }]
+    });
+
+    function App() {
+      const [tab, setTab] = useState("dashboard");
+      const [state, setState] = useState(null);
+
+      useEffect(() => {
+        loadFromDB().then((saved) => {
+          if (saved && saved.months) {
+            setState(saved);
+          } else {
+            const mKey = currentMonthKey();
+            const init = {
+              version: "1.1.0",
+              updatedAt: "2026-12-04",
+              activeMonthId: mKey,
+              months: { [mKey]: createInitialMonth(mKey, mKey) }
+            };
+            setState(init);
+            saveToDB(init);
+          }
+        });
+      }, []);
+
+      const updateMonth = (updater, logText) => {
+        setState((prev) => {
+          const m = prev.months[prev.activeMonthId];
+          const updated = updater(m);
+          if (logText) {
+            updated.auditLog = [{ date: new Date().toLocaleString("fr-FR"), text: logText }, ...(updated.auditLog || []).slice(0, 49)];
+          }
+          const next = { ...prev, months: { ...prev.months, [prev.activeMonthId]: updated } };
+          saveToDB(next);
+          return next;
+        });
+      };
+
+      const month = state ? state.months[state.activeMonthId] : null;
+
+      // --- CALCULS FINANCIERS CENTRAUX ---
+      const calc = useMemo(() => {
+        if (!month) return null;
+        const sumChargesDetailsCents = month.fixedCharges.reduce((s, c) => s + c.expectedCents, 0);
+        const chargesDiffCents = month.fixedTargetCents - sumChargesDetailsCents;
+
+        const paidChargesCents = month.fixedCharges
+          .filter((c) => c.status === "Prélevé" || c.status === "Montant différent")
+          .reduce((s, c) => s + (c.actualCents || c.expectedCents), 0);
+
+        const activeChargesExpectedCents = month.fixedCharges
+          .filter((c) => c.status !== "Annulé")
+          .reduce((s, c) => s + c.expectedCents, 0);
+
+        const remainingChargesCents = Math.max(0, activeChargesExpectedCents - paidChargesCents);
+        const remainingChargesCount = month.fixedCharges.filter((c) => c.status === "À venir" || c.status === "En attente").length;
+
+        const fuelSpentCents = month.fuel.entries.reduce((s, e) => s + e.amountCents, 0);
+        const fuelRemainingCents = Math.max(0, month.fuel.budgetCents - fuelSpentCents);
+
+        const toProtectCents = remainingChargesCents + fuelRemainingCents;
+        const availableBankCents = month.bankBalanceCents - toProtectCents - (month.pendingOpsCents || 0);
+
+        const incExpectedCents = month.incomes.reduce((s, i) => s + i.expectedCents, 0);
+        const incReceivedCents = month.incomes.filter((i) => i.status === "reçu").reduce((s, i) => s + (i.actualCents || i.expectedCents), 0);
+
+        const envDefined = month.envelopes.filter((e) => e.defined);
+        const envPlannedTotalCents = envDefined.reduce((s, e) => s + e.budgetCents, 0);
+        const envSpentTotalCents = envDefined.reduce((s, e) => s + e.entries.reduce((x, y) => x + y.amountCents, 0), 0);
+        const envRemainingTotalCents = envPlannedTotalCents - envSpentTotalCents;
+
+        const withdrawnCents = month.withdrawals.reduce((s, w) => s + w.amountCents, 0);
+
+        return {
+          sumChargesDetailsCents,
+          chargesDiffCents,
+          paidChargesCents,
+          activeChargesExpectedCents,
+          remainingChargesCents,
+          remainingChargesCount,
+          fuelSpentCents,
+          fuelRemainingCents,
+          toProtectCents,
+          availableBankCents,
+          incExpectedCents,
+          incReceivedCents,
+          envPlannedTotalCents,
+          envSpentTotalCents,
+          envRemainingTotalCents,
+          withdrawnCents
+        };
+      }, [month]);
+
+      if (!month || !calc) return <div className="container">Chargement de MON BUDGET...</div>;
+
+      // --- ACTIONS REVENUS (ESTIMATION MODIFIABLE + ENCAISSÉ / PAS ENCAISSÉ) ---
+      const editIncomeEstimate = (inc) => {
+        const amtStr = prompt(`Modifier l'estimation prévue pour ${inc.name} (€) :`, (inc.expectedCents / 100).toFixed(2));
+        if (amtStr === null) return;
+        const newExpected = Math.max(0, toCents(amtStr));
+        const newDate = prompt("Jour / date estimée (ex: 28 ou 15/12) :", inc.expectedDate || "") ?? inc.expectedDate;
+        updateMonth((m) => ({
+          ...m,
+          incomes: m.incomes.map((x) => x.id === inc.id ? { ...x, expectedCents: newExpected, expectedDate: newDate } : x)
+        }), `Estimation revenu modifiée : ${inc.name} -> ${fmt(newExpected)}`);
+      };
+
+      const toggleIncomeReceived = (inc) => {
+        const isReceived = inc.status === "reçu";
+        if (!isReceived) {
+          const defaultVal = inc.actualCents > 0 ? inc.actualCents : inc.expectedCents;
+          const amtStr = prompt(`Montant encaissé pour ${inc.name} (€) :`, (defaultVal / 100).toFixed(2));
+          if (amtStr === null) return;
+          const receivedCents = Math.max(0, toCents(amtStr));
+          const adjustBank = confirm("Ajouter ce montant encaissé au solde bancaire réel ?");
+          updateMonth((m) => ({
+            ...m,
+            bankBalanceCents: adjustBank ? m.bankBalanceCents + receivedCents : m.bankBalanceCents,
+            incomes: m.incomes.map((x) => x.id === inc.id ? {
+              ...x,
+              actualCents: receivedCents,
+              actualDate: new Date().toISOString().slice(0, 10),
+              status: "reçu"
+            } : x)
+          }), `Revenu marqué ENCAISSÉ : ${inc.name} (${fmt(receivedCents)})`);
+        } else {
+          const prevReceived = inc.actualCents || inc.expectedCents;
+          const refundBank = confirm(`Marquer ${inc.name} comme PAS ENCAISSÉ ?\n\nOK = repasser en "Pas encaissé" et retirer ${fmt(prevReceived)} du solde bancaire.\nAnnuler = garder le solde bancaire inchangé.`);
+          updateMonth((m) => ({
+            ...m,
+            bankBalanceCents: refundBank ? m.bankBalanceCents - prevReceived : m.bankBalanceCents,
+            incomes: m.incomes.map((x) => x.id === inc.id ? {
+              ...x,
+              actualCents: 0,
+              actualDate: "",
+              status: "attendu"
+            } : x)
+          }), `Revenu repassé en PAS ENCAISSÉ : ${inc.name}`);
+        }
+      };
+
+      const addIncome = () => {
+        const name = prompt("Nom du revenu (ex: Prime, Job étudiant...) :");
+        if (!name) return;
+        const estStr = prompt("Montant estimé (€) :", "0.00");
+        if (estStr === null) return;
+        const expectedCents = Math.max(0, toCents(estStr));
+        const expectedDate = prompt("Date estimée (ex: 15) :", "15") || "15";
+        updateMonth((m) => ({
+          ...m,
+          incomes: [...m.incomes, {
+            id: Date.now().toString(),
+            name,
+            expectedCents,
+            actualCents: 0,
+            expectedDate,
+            actualDate: "",
+            status: "attendu"
+          }]
+        }), `Nouveau revenu ajouté : ${name} (${fmt(expectedCents)})`);
+      };
+
+      // --- AUTRES ACTIONS ---
+      const confirmCharge = (id) => {
+        const target = month.fixedCharges.find((c) => c.id === id);
+        if (!target) return;
+        if (target.status === "Prélevé") {
+          if (!confirm("⚠️ Ce prélèvement est déjà marqué comme prélevé (doublon potentiel). Voulez-vous vraiment le modifier ?")) return;
+        }
+        const input = prompt(`Confirmer le montant prélevé pour ${target.name} (€) :`, (target.expectedCents / 100).toFixed(2));
+        if (input === null) return;
+        const actual = toCents(input);
+        const newStatus = actual === target.expectedCents ? "Prélevé" : "Montant différent";
+        updateMonth((m) => ({
+          ...m,
+          fixedCharges: m.fixedCharges.map((c) => c.id === id ? { ...c, actualCents: actual, status: newStatus } : c)
+        }), `Prélèvement confirmé : ${target.name} (${fmt(actual)})`);
+      };
+
+      const addFuel = (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const amt = toCents(fd.get("amount"));
+        if (amt <= 0) return;
+        const station = fd.get("station") || "Total";
+        const note = fd.get("note") || "";
+        const date = fd.get("date") || new Date().toISOString().slice(0, 10);
+        updateMonth((m) => ({
+          ...m,
+          fuel: {
+            ...m.fuel,
+            entries: [{ id: Date.now().toString(), date, amountCents: amt, station, note }, ...m.fuel.entries]
+          }
+        }), `Plein essence : ${fmt(amt)} (${station})`);
+        e.target.reset();
+      };
+
+      const addEnvExpense = (envId) => {
+        const env = month.envelopes.find((x) => x.id === envId);
+        const amtStr = prompt(`Montant de la dépense dans ${env.icon} ${env.name} (€) :`);
+        if (!amtStr) return;
+        const amt = toCents(amtStr);
+        if (amt <= 0) return;
+        const label = prompt("Libellé (ex: Croquettes Snow) :", "") || "Dépense";
+        updateMonth((m) => ({
+          ...m,
+          envelopes: m.envelopes.map((x) => x.id === envId ? {
+            ...x,
+            entries: [{ id: Date.now().toString(), date: new Date().toISOString().slice(0, 10), amountCents: amt, label }, ...x.entries]
+          } : x)
+        }), `Enveloppe ${env.name} : -${fmt(amt)} (${label})`);
+      };
+
+      const transferEnvelope = () => {
+        const names = month.envelopes.map((e, i) => `${i + 1}. ${e.name}`).join("\n");
+        const fromIdx = parseInt(prompt(`Numéro de l'enveloppe source :\n${names}`), 10) - 1;
+        const toIdx = parseInt(prompt(`Numéro de l'enveloppe destination :\n${names}`), 10) - 1;
+        if (!month.envelopes[fromIdx] || !month.envelopes[toIdx] || fromIdx === toIdx) return;
+        const amt = toCents(prompt("Montant à transférer (€) :"));
+        if (amt <= 0) return;
+        const fromEnv = month.envelopes[fromIdx];
+        const toEnv = month.envelopes[toIdx];
+        updateMonth((m) => ({
+          ...m,
+          envelopes: m.envelopes.map((e) => {
+            if (e.id === fromEnv.id) return { ...e, budgetCents: e.budgetCents - amt };
+            if (e.id === toEnv.id) return { ...e, budgetCents: e.budgetCents + amt };
+            return e;
+          })
+        }), `Transfert enveloppe : ${fmt(amt)} de ${fromEnv.name} vers ${toEnv.name}`);
+      };
+
+      const recordWithdrawal = () => {
+        const amt = toCents(prompt("Montant retiré au distributeur (€) :", (calc.envPlannedTotalCents / 100).toFixed(2)));
+        if (amt <= 0) return;
+        updateMonth((m) => ({
+          ...m,
+          bankBalanceCents: m.bankBalanceCents - amt,
+          withdrawals: [{ id: Date.now().toString(), date: new Date().toISOString().slice(0, 10), amountCents: amt }, ...m.withdrawals]
+        }), `Retrait espèces (transfert compte -> espèces) : ${fmt(amt)}`);
+      };
+
+      const createNextMonth = () => {
+        const newId = prompt("Identifiant du nouveau mois (ex: 2027-01) :");
+        if (!newId || state.months[newId]) return alert("Mois invalide ou déjà existant.");
+        const nextM = createInitialMonth(newId, newId);
+        nextM.fixedCharges = month.fixedCharges.map((c) => ({ ...c, actualCents: 0, status: "À venir" }));
+        nextM.incomes = month.incomes.map((i) => ({ ...i, actualCents: 0, actualDate: "", status: "attendu" }));
+        nextM.fuel = { budgetCents: month.fuel.budgetCents, entries: [] };
+        nextM.envelopes = month.envelopes.map((e) => {
+          const spent = e.entries.reduce((s, x) => s + x.amountCents, 0);
+          const rem = Math.max(0, e.budgetCents - spent);
+          let newBudget = e.budgetCents;
+          if (e.rollover === "keep") newBudget = e.budgetCents + rem;
+          return { ...e, budgetCents: newBudget, entries: [] };
+        });
+        setState((prev) => {
+          const next = { ...prev, activeMonthId: newId, months: { ...prev.months, [newId]: nextM } };
+          saveToDB(next);
+          return next;
+        });
+      };
+
+      const exportJSON = () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `mon-budget-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+      };
+
+      const importJSON = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!parsed.months || !parsed.activeMonthId) throw new Error("Format invalide");
+            setState(parsed);
+            saveToDB(parsed);
+            alert("✅ Sauvegarde restaurée avec succès !");
+          } catch (err) {
+            alert("❌ Fichier de sauvegarde invalide ou corrompu.");
+          }
+        };
+        reader.readAsText(file);
+      };
+
+      return (
+        <div>
+          <header>
+            <div className="title">❤️🔒 MON BUDGET</div>
+            <select
+              style={{ width: "auto", margin: 0, padding: "6px 10px", fontSize: 13 }}
+              value={state.activeMonthId}
+              onChange={(e) => setState({ ...state, activeMonthId: e.target.value })}
+            >
+              {Object.keys(state.months).map((k) => (
+                <option key={k} value={k}>{k}</option>
+              ))}
+            </select>
+          </header>
+
+          <div className="container">
+            {calc.chargesDiffCents !== 0 && (
+              <div className="alert-box">
+                ⚠️ <strong>Écart détecté sur vos charges fixes :</strong> La somme de vos lignes détaillées est de <strong>{fmt(calc.sumChargesDetailsCents)}</strong> alors que votre objectif affiché est de <strong>{fmt(month.fixedTargetCents)}</strong> (différence de <strong>{fmt(Math.abs(calc.chargesDiffCents))}</strong>). Vérifiez vos montants.
+              </div>
+            )}
+
+            {/* ONGLET 1 : TABLEAU DE BORD */}
+            {tab === "dashboard" && (
+              <>
+                <div className="card hero-card">
+                  <div className="hero-label">Combien puis-je dépenser aujourd'hui sans découvert ?</div>
+                  <div className="hero-amount">{fmt(calc.availableBankCents)}</div>
+                  <span className={`badge ${calc.availableBankCents > 5000 ? "badge-green" : calc.availableBankCents >= 0 ? "badge-orange" : "badge-red"}`}>
+                    {calc.availableBankCents > 5000 ? "Budget maîtrisé" : calc.availableBankCents >= 0 ? "À surveiller" : "Risque de découvert"}
+                  </span>
+                  <div style={{ marginTop: 12, fontSize: 13, opacity: 0.9 }}>
+                    🛡️ Argent bancaire à protéger : <strong>{fmt(calc.toProtectCents)}</strong>
+                  </div>
+                </div>
+
+                <div className="card">
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+                    <strong>🏦 Compte Bancaire</strong>
+                    <button
+                      className="btn btn-sm btn-outline"
+                      onClick={() => {
+                        const val = prompt("Solde bancaire réel actuel (€) :", (month.bankBalanceCents / 100).toFixed(2));
+                        if (val !== null) updateMonth((m) => ({ ...m, bankBalanceCents: toCents(val) }), "Mise à jour du solde bancaire réel");
+                      }}
+                    >
+                      ✏️ Solde réel
+                    </button>
+                  </div>
+                  <div className="row"><span>Solde bancaire réel</span><strong>{fmt(month.bankBalanceCents)}</strong></div>
+                  <div className="row"><span>Charges déjà prélevées</span><span>{fmt(calc.paidChargesCents)}</span></div>
+                  <div className="row"><span>Charges restant à prélever ({calc.remainingChargesCount})</span><strong>{fmt(calc.remainingChargesCents)}</strong></div>
+                  <div className="row"><span>Essence dépensée / restante</span><span>{fmt(calc.fuelSpentCents)} / <strong>{fmt(calc.fuelRemainingCents)}</strong></span></div>
+                  <div className="row"><span>Argent à protéger</span><strong style={{ color: "var(--caramel)" }}>{fmt(calc.toProtectCents)}</strong></div>
+                  <div className="row"><span>Argent disponible</span><strong style={{ color: calc.availableBankCents >= 0 ? "var(--green)" : "var(--red)" }}>{fmt(calc.availableBankCents)}</strong></div>
+                </div>
+
+                <div className="card">
+                  <strong>💶 Revenus du mois</strong>
+                  <div className="grid-2" style={{ marginTop: 10 }}>
+                    <div className="stat-mini"><span>Estimés</span><strong>{fmt(calc.incExpectedCents)}</strong></div>
+                    <div className="stat-mini"><span>Encaissés</span><strong style={{ color: "var(--green)" }}>{fmt(calc.incReceivedCents)}</strong></div>
+                  </div>
+                </div>
+
+                <div className="card">
+                  <strong>👛 Classeur d'enveloppes espèces</strong>
+                  <div className="grid-2" style={{ marginTop: 10 }}>
+                    <div className="stat-mini"><span>Retiré ce mois</span><strong>{fmt(calc.withdrawnCents)}</strong></div>
+                    <div className="stat-mini"><span>Reste dans les pochettes</span><strong>{fmt(calc.envRemainingTotalCents)}</strong></div>
+                  </div>
+                </div>
+              </>
+            )}
+
+            {/* ONGLET 2 : BANQUE, REVENUS, CHARGES & ESSENCE */}
+            {tab === "bank" && (
+              <>
+                <div className="card">
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+                    <strong>💶 Mes Revenus (Estimations & Encaissements)</strong>
+                    <button className="btn btn-sm btn-blush" onClick={addIncome}>+ Ajouter</button>
+                  </div>
+                  {month.incomes.map((inc) => {
+                    const isReceived = inc.status === "reçu";
+                    return (
+                      <div className="row" key={inc.id}>
+                        <div>
+                          <div style={{ fontWeight: 600 }}>{inc.name}</div>
+                          <small>
+                            Prévu le {inc.expectedDate || "—"} • Estimé : <strong>{fmt(inc.expectedCents)}</strong>
+                          </small>
+                          <div style={{ marginTop: 4 }}>
+                            <span className={`badge ${isReceived ? "badge-green" : "badge-orange"}`}>
+                              {isReceived ? `Encaissé (${fmt(inc.actualCents)})` : "Pas encaissé"}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="action-group">
+                          <button
+                            className={`btn btn-sm ${isReceived ? "btn-outline" : "btn-caramel"}`}
+                            onClick={() => toggleIncomeReceived(inc)}
+                          >
+                            {isReceived ? "Marquer pas encaissé" : "Marquer encaissé"}
+                          </button>
+                          <button
+                            className="btn btn-sm btn-outline"
+                            onClick={() => editIncomeEstimate(inc)}
+                          >
+                            ✏️ Modifier estimation
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="card">
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+                    <strong>📋 Charges Fixes ({fmt(calc.remainingChargesCents)} restants)</strong>
+                    <button
+                      className="btn btn-sm btn-blush"
+                      onClick={() => {
+                        const name = prompt("Nom de la nouvelle charge :");
+                        if (!name) return;
+                        const amt = toCents(prompt("Montant prévu (€) :"));
+                        updateMonth((m) => ({
+                          ...m,
+                          fixedCharges: [...m.fixedCharges, { id: Date.now().toString(), name, expectedCents: amt, actualCents: 0, day: "01", freq: "Mensuel", status: "À venir" }]
+                        }), `Ajout charge fixe : ${name}`);
+                      }}
+                    >
+                      + Ajouter
+                    </button>
+                  </div>
+                  {month.fixedCharges.map((c) => (
+                    <div className="row" key={c.id}>
+                      <div>
+                        <div style={{ fontWeight: 600 }}>{c.name}</div>
+                        <small>Le {c.day} • Prévu : {fmt(c.expectedCents)} • <em>{c.status}</em></small>
+                      </div>
+                      <button
+                        className={`btn btn-sm ${c.status === "Prélevé" || c.status === "Montant différent" ? "badge-green" : "btn-caramel"}`}
+                        onClick={() => confirmCharge(c.id)}
+                      >
+                        {c.status === "Prélevé" || c.status === "Montant différent" ? `✅ ${fmt(c.actualCents)}` : "Confirmer"}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="card">
+                  <strong>⛽ Budget Essence ({fmt(calc.fuelRemainingCents)} restants / {fmt(month.fuel.budgetCents)})</strong>
+                  <div className="progress-bg">
+                    <div
+                      className="progress-fill"
+                      style={{
+                        width: `${Math.min(100, (calc.fuelSpentCents / (month.fuel.budgetCents || 1)) * 100)}%`,
+                        background: calc.fuelRemainingCents < 4000 ? "var(--red)" : "var(--caramel)"
+                      }}
+                    />
+                  </div>
+                  <form onSubmit={addFuel} style={{ marginTop: 12 }}>
+                    <div className="grid-2">
+                      <input name="amount" type="number" step="0.01" placeholder="Montant (€)" required />
+                      <input name="station" type="text" placeholder="Station (ex: Total)" />
+                    </div>
+                    <input name="note" type="text" placeholder="Commentaire facultatif" />
+                    <button className="btn" style={{ width: "100%" }} type="submit">+ Enregistrer un plein</button>
+                  </form>
+                  {month.fuel.entries.map((f) => (
+                    <div className="row" key={f.id}>
+                      <span>{f.date} • {f.station} {f.note ? `(${f.note})` : ""}</span>
+                      <strong>-{fmt(f.amountCents)}</strong>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {/* ONGLET 3 : ENVELOPPES ESPÈCES & RETRAIT */}
+            {tab === "envelopes" && (
+              <>
+                <div className="card">
+                  <strong>🏧 Retrait d'espèces mensuel</strong>
+                  <p style={{ fontSize: 13, margin: "6px 0 10px" }}>
+                    Total calculé des enveloppes actives : <strong>{fmt(calc.envPlannedTotalCents)}</strong> (Déjà retiré : {fmt(calc.withdrawnCents)}).
+                  </p>
+                  <div className="grid-2">
+                    <button className="btn" onClick={recordWithdrawal}>💵 Enregistrer retrait</button>
+                    <button className="btn btn-outline" onClick={transferEnvelope}>🔄 Transférer</button>
+                  </div>
+                </div>
+
+                {month.envelopes.map((env) => {
+                  const spent = env.entries.reduce((s, x) => s + x.amountCents, 0);
+                  const rem = env.budgetCents - spent;
+                  const pct = env.budgetCents > 0 ? Math.min(100, Math.round((spent / env.budgetCents) * 100)) : 0;
+                  return (
+                    <div className="card" key={env.id}>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                        <div>
+                          <strong>{env.icon} {env.name}</strong>
+                          <div style={{ fontSize: 12, color: "#7A6658" }}>
+                            {env.defined ? `Reste : ${fmt(rem)} sur ${fmt(env.budgetCents)} (${pct}%)` : "Budget à définir (exclu des totaux)"}
+                          </div>
+                        </div>
+                        <div style={{ display: "flex", gap: 6 }}>
+                          <button
+                            className="btn btn-sm btn-outline"
+                            onClick={() => {
+                              const b = prompt(`Nouveau budget pour ${env.name} (€) :`, (env.budgetCents / 100).toFixed(2));
+                              if (b === null) return;
+                              updateMonth((m) => ({
+                                ...m,
+                                envelopes: m.envelopes.map((x) => x.id === env.id ? { ...x, budgetCents: toCents(b), defined: true } : x)
+                              }), `Budget enveloppe ${env.name} modifié : ${b} €`);
+                            }}
+                          >
+                            ✏️
+                          </button>
+                          {env.defined && (
+                            <button className="btn btn-sm btn-caramel" onClick={() => addEnvExpense(env.id)}>
+                              - Dépense
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                      {env.defined && (
+                        <div className="progress-bg">
+                          <div
+                            className="progress-fill"
+                            style={{
+                              width: `${pct}%`,
+                              background: rem < 0 ? "var(--red)" : pct >= 80 ? "var(--orange)" : env.color
+                            }}
+                          />
+                        </div>
+                      )}
+                      {env.entries.slice(0, 3).map((item) => (
+                        <div className="row" key={item.id} style={{ fontSize: 13 }}>
+                          <span>{item.date} • {item.label}</span>
+                          <strong>-{fmt(item.amountCents)}</strong>
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })}
+              </>
+            )}
+
+            {/* ONGLET 4 : RÉGLAGES, MOIS & SAUVEGARDE */}
+            {tab === "settings" && (
+              <>
+                <div className="card">
+                  <strong>📅 Gestion des mois & Épargne</strong>
+                  <p style={{ fontSize: 13 }}>Crée un nouveau mois tout en conservant intact l'historique des mois précédents.</p>
+                  <button className="btn" style={{ width: "100%" }} onClick={createNextMonth}>+ Créer le mois suivant</button>
+                </div>
+
+                <div className="card">
+                  <strong>💾 Sauvegarde & Restauration (Fichiers / iCloud)</strong>
+                  <p style={{ fontSize: 13 }}>Tes données sont stockées localement sur ton iPhone. Exporte régulièrement une copie JSON.</p>
+                  <button className="btn btn-caramel" style={{ width: "100%", marginBottom: 10 }} onClick={exportJSON}>
+                    ⬇️ Exporter sauvegarde complète (JSON)
+                  </button>
+                  <label style={{ fontSize: 13, fontWeight: 600 }}>Restaurer depuis un fichier JSON :</label>
+                  <input type="file" accept=".json" onChange={importJSON} />
+                </div>
+
+                <div className="card">
+                  <strong>📜 Journal des modifications récentes</strong>
+                  {(month.auditLog || []).slice(0, 8).map((l, idx) => (
+                    <div className="row" key={idx} style={{ fontSize: 12 }}>
+                      <span>{l.text}</span>
+                      <small>{l.date}</small>
+                    </div>
+                  ))}
+                  <div style={{ marginTop: 10, fontSize: 12, color: "#7A6658" }}>
+                    Version PWA : {state.version} • Mise à jour : {state.updatedAt}
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+
+          <nav>
+            <button className={`nav-btn ${tab === "dashboard" ? "active" : ""}`} onClick={() => setTab("dashboard")}>
+              <span>🏠</span>Accueil
+            </button>
+            <button className={`nav-btn ${tab === "bank" ? "active" : ""}`} onClick={() => setTab("bank")}>
+              <span>🏦</span>Banque
+            </button>
+            <button className={`nav-btn ${tab === "envelopes" ? "active" : ""}`} onClick={() => setTab("envelopes")}>
+              <span>👛</span>Enveloppes
+            </button>
+            <button className={`nav-btn ${tab === "settings" ? "active" : ""}`} onClick={() => setTab("settings")}>
+              <span>⚙️</span>Réglages
+            </button>
+          </nav>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+  </script>
+</body>
+</html>
